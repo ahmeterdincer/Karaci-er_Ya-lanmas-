@@ -86,3 +86,9 @@ Karaciger_Yaglanmasi/
 ---
 
 > **⚠️ Yasal Uyarı (Disclaimer):** Bu proje akademik araştırma ve konsept kanıtlama (Proof of Concept) amacıyla geliştirilmiştir. Sistem tarafından üretilen sonuçlar kesin tıbbi teşhis niteliği taşımaz. Şüpheli bir durum halinde daima uzman bir hekime başvurulmalıdır.
+
+---
+
+**Projenin Geliştiricileri:**
+*   [ ] **keremify:** Back-End ve Front-End Geliştirici (/Back-End & /Front-End)
+*   [ ] **ahmeterdincer:** Makine Öğrenmesi ve Yapay Zeka Modeli Geliştirici (/Karaciger_Yaglanmasi)
