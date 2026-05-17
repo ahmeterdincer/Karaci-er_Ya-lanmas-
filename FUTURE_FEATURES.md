@@ -1,40 +1,49 @@
-# İleri Seviye (Gelecek) Özellikler - Roadmap
+# Proje Özellikleri ve Geliştirme Yol Haritası (Roadmap)
 
-Bu belge, MVP (Minimum Viable Product) aşamasından sonra projeye eklenecek, performansı ve profesyonelliği artıracak olan "İleri Seviye" mimari güncellemelerin listesini içerir.
+Bu belge, NAFLD (Karaciğer Yağlanması) projesinin geliştirme sürecinde başarıyla tamamlanan kritik mimari güncellemeleri ve gelecekte projeyi daha da profesyonelleştirecek olan "İleri Seviye" planları listelemektedir.
 
-## 1. JWT (JSON Web Tokens) Tabanlı Kimlik Doğrulama
-**Neden Gerekli?** 
-Şu an Frontend sistemi kullanıcının (hastanın) kimliğini bir JavaScript değişkeninde (`currentTckn`) tutuyor ve her istekte TCKN'yi Form Data olarak gönderiyor. Sayfa yenilendiğinde kullanıcı çıkış yapmış oluyor.
+---
+
+## ✅ Tamamlanan Kritik Özellikler (Yapılanlar)
+
+Geliştirme sürecimizde MVP (Minimum Viable Product) hedefini aşarak sisteme kattığımız profesyonel detaylar:
+
+1.  **Gelişmiş Kriptografi ve Güvenlik:** 
+    *   TCKN'ler için `SHA-256 + Pepper` kullanılarak veritabanında aratılabilir ama kırılamaz deterministik şifreleme sağlandı.
+    *   Kullanıcı şifreleri için `BCrypt` algoritması entegre edildi.
+2.  **Çoklu Sayfa (Multi-Page) Mimarisi:**
+    *   Frontend tarafı tek bir sayfadan (SPA) çıkarılıp; `login`, `register`, `dashboard`, `sonuc` ve `history` olmak üzere yönetilebilir modüler sayfalara ayrıldı.
+3.  **Tarayıcı Hafızası (Local Storage) Yönetimi:**
+    *   Sayfalar arası geçişlerde kullanıcı oturumunu kaybetmemek için TCKN bazlı güvenli veri taşıma altyapısı kuruldu.
+4.  **Geçmiş Takibi (History Endpoint):**
+    *   Backend tarafında `GET /api/history` uç noktası yazılarak hastanın tüm eski tahlillerini kronolojik bir tabloda görmesi sağlandı.
+5.  **Sunum (Demo) Şablonları:**
+    *   Yatırımcı/Jüri sunumları için, Backend'i çalıştırmaya gerek kalmadan sistemi simüle eden sahte (Mock) şablonlar (`templates/`) üretildi.
+
+---
+
+## 🚀 İleri Seviye Gelecek Özellikler (Yapılacaklar)
+
+Projeyi kurumsal (Enterprise) bir SaaS veya hastane otomasyon ürününe dönüştürmek için ileride entegre edilmesi planlanan özellikler:
+
+### 1. JWT (JSON Web Tokens) Tabanlı Kimlik Doğrulama
+**Durum:** Şu an oturum yönetimi Frontend'de `localStorage` üzerinde basit TCKN tutularak yapılıyor. 
 **Nasıl Yapılacak?**
 - `spring-boot-starter-security` ve `jjwt` kütüphaneleri eklenecek.
-- Kullanıcı başarılı giriş yaptığında Backend şifreli bir JWT dönecek.
-- Frontend bu JWT'yi `localStorage` veya `HttpOnly Cookie` olarak saklayıp, sonraki tüm tahlil yükleme isteklerinde Header (Authorization: Bearer <token>) olarak gönderecek.
+- Kullanıcı giriş yaptığında Backend şifreli, süreli (expire) bir JWT dönecek ve sonraki API istekleri `Authorization: Bearer <token>` başlığıyla doğrulanacak.
 
-## 2. Swagger / OpenAPI Dokümantasyonu
-**Neden Gerekli?**
-Şu an API uç noktalarımızı test etmek için Postman kullanıyoruz. Bir frontend geliştiricisi projeye dahil olduğunda API'lerin nasıl çalıştığını tek tek kod okuyarak anlamak zorunda.
+### 2. Swagger / OpenAPI Dokümantasyonu
+**Durum:** Şu an API'ler manuel olarak test ediliyor, otomatik bir dökümantasyon paneli yok.
 **Nasıl Yapılacak?**
-- `springdoc-openapi-starter-webmvc-ui` bağımlılığı eklenecek.
-- Controller metodlarına `@Operation`, `@ApiResponse` gibi tagler eklenecek.
-- Proje çalıştığında `http://localhost:8080/swagger-ui.html` adresinde otomatik test edilebilir, şık bir dokümantasyon sayfası çıkacak.
+- `springdoc-openapi-starter-webmvc-ui` bağımlılığı projeye eklenecek.
+- `http://localhost:8080/swagger-ui.html` adresinde, tüm Backend metodlarının test edilebileceği şık bir arayüz otomatik üretilecek.
 
-## 3. Global Exception Handler (Merkezi Hata Yönetimi)
-**Neden Gerekli?**
-Şu an hataları (yanlış şifre vb.) String olarak (örn: "Hatali sifre.") dönüyoruz. Profesyonel sistemlerde hatalar belirli bir standartta JSON formatında iletilir.
+### 3. Global Exception Handler (Merkezi Hata Yönetimi)
+**Durum:** Hatalar basit metin (String) olarak döndürülüyor.
 **Nasıl Yapılacak?**
-- `@RestControllerAdvice` ve `@ExceptionHandler` anotasyonlarına sahip bir sınıf oluşturulacak.
-- Özel bir `ErrorResponseDto` oluşturularak, tüm Backend hataları şu formata sokulacak:
-```json
-{
-    "timestamp": "2026-05-08T22:00:00",
-    "status": 401,
-    "error": "Unauthorized",
-    "message": "Hatali sifre."
-}
-```
+- `@RestControllerAdvice` ve `@ExceptionHandler` kullanılarak, sistemdeki tüm hatalar kurumsal bir JSON formatına (timestamp, status, error, message) standardize edilecek.
 
-## 4. Frontend - Backend CORS Optimizasyonu
-**Neden Gerekli?**
-Şu an Controller'ımızda `@CrossOrigin(origins = "*")` var. Bu durum geliştirme (dev) aşaması için iyidir ancak üretim (prod) aşamasında güvenlik zafiyeti yaratır.
+### 4. Frontend - Backend CORS Optimizasyonu
+**Durum:** Geliştirme (Dev) aşaması için `@CrossOrigin(origins = "*")` kullanılarak herkese açık bırakıldı.
 **Nasıl Yapılacak?**
-- `*` işareti kaldırılarak, sadece Frontend projemizin barındırıldığı (Deploy edildiği) domain adresleri (Örn: `https://nafld-ai.com`) beyaz listeye eklenecek.
+- Uygulama yayına alındığında (Prod), güvenlik için bu ayar sadece Frontend'in barındırıldığı sunucunun IP adresi/Domain'i ile sınırlandırılacak.
