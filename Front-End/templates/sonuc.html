@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analiz Sonucu (Demo) - NAFLD Sistemi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <a href="#" style="text-decoration: none; color: inherit; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span>NAFLD AI (Demo)</span>
+            </a>
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html">Tahlil Yükle</a>
+            <a href="history.html">Geçmiş Analizler</a>
+        </div>
+        <div class="user-menu">
+            <span id="welcome-text">Hoş geldin, <b>Demo Kullanıcı</b></span>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <section class="results-section">
+            <div class="results-grid">
+                <!-- Left: Info -->
+                <div class="data-card card">
+                    <h3><i class="fa-solid fa-flask"></i> Tahlil Özeti</h3>
+                    <p>Yüklediğiniz son tahlil PDF belgesi üzerinden elde edilen veriler başarıyla analiz edilmiştir.</p>
+                    <div class="data-badges" style="margin-top:20px;">
+                        <div class="badge-item"><span class="badge-label">Yaş</span><span class="badge-value">45</span></div>
+                        <div class="badge-item"><span class="badge-label">Cinsiyet</span><span class="badge-value">Erkek</span></div>
+                        <div class="badge-item"><span class="badge-label">BMI</span><span class="badge-value">28.4</span></div>
+                        <div class="badge-item"><span class="badge-label">Kolesterol</span><span class="badge-value">210 mg/dL</span></div>
+                    </div>
+                    <button class="btn btn-primary mt-4" onclick="window.location.href='dashboard.html'">Yeni Tahlil Yükle</button>
+                </div>
+
+                <!-- Right: Prediction -->
+                <div class="prediction-card card">
+                    <h3><i class="fa-solid fa-robot"></i> Yapay Zeka Analizi</h3>
+                    <p class="model-info">Kullanılan Model: <span class="badge badge-info">Gemini + RandomForest</span></p>
+                    
+                    <div class="circular-progress" id="circular-progress">
+                        <div class="inner-circle">
+                            <span id="risk-percentage">0%</span>
+                        </div>
+                    </div>
+                    <h4 id="status-text" class="status-title" style="color: var(--warning);">Orta Düzey Risk</h4>
+                    
+                    <div class="advice-box">
+                        <h5><i class="fa-solid fa-user-doctor"></i> Tavsiye:</h5>
+                        <p>Karaciğer yağlanması riskiniz sınırda görünmektedir. Düzenli egzersiz ve karbonhidrat/şeker alımını kısıtlayan bir diyet programına başlamanız önerilir. Kesin teşhis için lütfen dahiliye uzmanına başvurunuz.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Animasyon kodlari (Demo amaciyla manuel)
+        document.addEventListener('DOMContentLoaded', () => {
+            const circularProgress = document.getElementById('circular-progress');
+            const riskPercentageText = document.getElementById('risk-percentage');
+            
+            let startValue = 0;
+            const endValue = 65; // Mock data
+            const duration = 1500; 
+            const stepTime = Math.abs(Math.floor(duration / endValue));
+            const color = 'var(--warning)';
+
+            let counter = setInterval(() => {
+                startValue += 1;
+                riskPercentageText.textContent = `${startValue}%`;
+                circularProgress.style.background = `conic-gradient(${color} ${startValue * 3.6}deg, var(--border) 0deg)`;
+                
+                if (startValue === endValue) clearInterval(counter);
+            }, stepTime);
+        });
+    </script>
+</body>
+</html>

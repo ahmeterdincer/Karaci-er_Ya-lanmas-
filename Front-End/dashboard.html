@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ana Panel - NAFLD Sistemi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <a href="index.html" style="text-decoration: none; color: inherit; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span>NAFLD AI Sistemi</span>
+            </a>
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-active">Tahlil Yükle</a>
+            <a href="history.html">Geçmiş Analizler</a>
+        </div>
+        <div class="user-menu">
+            <span id="welcome-text">Hoş geldin, <b id="user-tckn-display"></b></span>
+            <button id="logout-btn" class="btn btn-outline" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Çıkış</button>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <section class="upload-section card">
+            <h2>Yeni Tahlil Yükle</h2>
+            <p>Laboratuvar sonuçlarınızı (PDF) buraya yükleyerek anında risk analizi yaptırabilirsiniz.</p>
+            
+            <form id="upload-form">
+                <div class="file-drop-area" id="drop-area">
+                    <i class="fa-regular fa-file-pdf file-icon"></i>
+                    <span class="file-message">PDF dosyanızı buraya sürükleyin veya <span class="browse">Gözatın</span></span>
+                    <input type="file" id="pdf-file" accept="application/pdf" class="file-input" required>
+                </div>
+                <div id="selected-file-name" class="selected-file hidden">Seçilen dosya: <span></span></div>
+                
+                <button type="submit" class="btn btn-primary btn-block mt-4" id="upload-btn" disabled>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Yapay Zekayı Çalıştır
+                </button>
+            </form>
+
+            <div id="loading-indicator" class="loading-state hidden">
+                <div class="spinner"></div>
+                <p>Yapay zeka tahlillerinizi analiz ediyor, lütfen bekleyin...</p>
+            </div>
+        </section>
+    </main>
+
+    <script src="shared.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

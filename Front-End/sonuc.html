@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analiz Sonucu - NAFLD Sistemi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <i class="fa-solid fa-heart-pulse"></i>
+            <span>NAFLD AI Sistemi</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">Ana Sayfa</a>
+            <a href="dashboard.html">Tahlil Yükle</a>
+            <a href="history.html">Geçmiş Analizler</a>
+        </div>
+        <div class="user-menu">
+            <button id="logout-btn" class="btn btn-outline" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Çıkış</button>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <section class="results-section">
+            <div class="results-grid">
+                <!-- Left: Info -->
+                <div class="data-card card">
+                    <h3><i class="fa-solid fa-flask"></i> Tahlil Özeti</h3>
+                    <p>Yüklediğiniz son tahlil PDF belgesi üzerinden elde edilen veriler başarıyla analiz edilmiştir.</p>
+                    <div class="data-badges" id="data-badges-container" style="margin-top:20px;">
+                        <!-- Mock or real values -->
+                        <div class="badge-item"><span class="badge-label">Model Durumu</span><span class="badge-value">Başarılı</span></div>
+                    </div>
+                    <button class="btn btn-primary mt-4" onclick="window.location.href='dashboard.html'">Yeni Tahlil Yükle</button>
+                </div>
+
+                <!-- Right: Prediction -->
+                <div class="prediction-card card">
+                    <h3><i class="fa-solid fa-robot"></i> Yapay Zeka Analizi</h3>
+                    <p class="model-info">Kullanılan Model: <span id="model-used" class="badge badge-info">Yükleniyor...</span></p>
+                    
+                    <div class="circular-progress" id="circular-progress">
+                        <div class="inner-circle">
+                            <span id="risk-percentage">0%</span>
+                        </div>
+                    </div>
+                    <h4 id="status-text" class="status-title">Yükleniyor...</h4>
+                    
+                    <div class="advice-box">
+                        <h5><i class="fa-solid fa-user-doctor"></i> Tavsiye:</h5>
+                        <p id="advice-text">Veriler getiriliyor...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="shared.js"></script>
+    <script src="sonuc.js"></script>
+</body>
+</html>

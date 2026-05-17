@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap - NAFLD Sistemi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-left">
+            <div class="auth-left-content">
+                <h1>NAFLD Tahmin Aracı</h1>
+                <p>Yapay zeka destekli karaciğer yağlanması risk analizi sistemine hoş geldiniz.</p>
+                <div class="auth-illustration">
+                    <i class="fa-solid fa-notes-medical"></i>
+                </div>
+            </div>
+        </div>
+        <div class="auth-right">
+            <div class="form-wrapper">
+                <h2>Giriş Yap</h2>
+                <p class="subtitle">Devam etmek için bilgilerinizi giriniz.</p>
+
+                <form id="login-form">
+                    <div class="input-group">
+                        <label for="tckn">TCKN</label>
+                        <div class="input-icon">
+                            <i class="fa-regular fa-id-card"></i>
+                            <input type="text" id="tckn" placeholder="11 haneli kimlik numaranız" required maxlength="11" pattern="\d{11}">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password">Şifre</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" id="password" placeholder="Şifreniz" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" id="auth-submit-btn">Giriş Yap</button>
+                </form>
+
+                <div class="auth-switch">
+                    <p>Hesabınız yok mu? <a href="register.html">Kayıt Ol</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="shared.js"></script>
+    <script src="auth.js"></script>
+</body>
+</html>

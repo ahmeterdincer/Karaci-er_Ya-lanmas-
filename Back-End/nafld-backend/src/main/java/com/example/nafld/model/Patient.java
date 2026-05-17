@@ -12,7 +12,10 @@ public class Patient {
     private Long id;
 
     @Column(unique = true, nullable = false) // id'yi unique yap ve null değer almasın
-    private String tckn; // Or any unique patient ID
+    private String tckn; // Hashlenmis TCKN saklanacak
+
+    @Column(nullable = false)
+    private String password; // BCrypt hashli sifre saklanacak
 
     @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<TestRecord> testRecords;
@@ -38,6 +41,14 @@ public class Patient {
 
     public void setTckn(String tckn) {
         this.tckn = tckn;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public List<TestRecord> getTestRecords() {
