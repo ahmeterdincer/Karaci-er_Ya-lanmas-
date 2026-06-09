@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAFLD AI Sistemi - Karaciğer Yağlanması Erken Teşhis Aracı</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Landing Page Specific Styles */
+        .hero-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 20px;
+            gap: 40px;
+        }
+        .hero-content {
+            flex: 1;
+        }
+        .hero-content h1 {
+            font-size: 3.5rem;
+            color: var(--text-main);
+            line-height: 1.2;
+            margin-bottom: 24px;
+        }
+        .hero-content h1 span {
+            color: var(--primary);
+        }
+        .hero-content p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            max-width: 500px;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+        }
+        .hero-image {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .hero-image i {
+            font-size: 18rem;
+            color: var(--primary);
+            opacity: 0.9;
+            filter: drop-shadow(0 20px 30px rgba(37, 99, 235, 0.2));
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .features-section {
+            background: white;
+            padding: 80px 20px;
+            margin-top: 60px;
+        }
+        .features-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+        .feature-card {
+            background: var(--background);
+            padding: 32px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            text-align: left;
+        }
+        .feature-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        .feature-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+        .feature-card p {
+            color: var(--text-muted);
+        }
+
+        /* Dynamic Nav buttons */
+        .auth-buttons-group, .logged-in-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .hero-section {
+                flex-direction: column;
+                text-align: center;
+                margin: 40px auto;
+            }
+            .hero-content p {
+                margin: 0 auto 32px auto;
+            }
+            .hero-buttons {
+                justify-content: center;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-image i {
+                font-size: 12rem;
+                margin-top: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo">
+            <a href="index.html" style="text-decoration: none; color: inherit; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span>NAFLD AI Sistemi</span>
+            </a>
+        </div>
+        
+        <div class="user-menu" id="nav-actions">
+            <!-- Dynamically populated by landing.js -->
+        </div>
+    </header>
+
+    <main>
+        <section class="hero-section">
+            <div class="hero-content">
+                <h1>Karaciğer Yağlanmasını <span>Yapay Zeka</span> ile Keşfedin.</h1>
+                <p>Kan tahlillerinizi sisteme yükleyin, gelişmiş Makine Öğrenimi modellerimiz anında risk analizi ve doktor tavsiyesi sunsun.</p>
+                <div class="hero-buttons" id="hero-cta-container">
+                    <!-- Dynamically populated by landing.js -->
+                </div>
+            </div>
+            <div class="hero-image">
+                <i class="fa-solid fa-microscope"></i>
+            </div>
+        </section>
+
+        <section class="features-section">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <h3>Kolay Veri Çıkarımı</h3>
+                    <p>Laboratuvarınızdan aldığınız PDF sonucunu yükleyin. Google Gemini AI verilerinizi otomatik olarak okur ve sisteme aktarır.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <h3>Akıllı Risk Skoru</h3>
+                    <p>Python destekli makine öğrenimi modelimiz, değerlerinizi inceleyerek Karaciğer Yağlanması (NAFLD) riskinizi yüzdelik olarak hesaplar.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <h3>Güvenli ve Gizli</h3>
+                    <p>Verileriniz TCKN ile anonimleştirilerek SHA-256 algoritmasıyla şifrelenir. Sadece siz ve yapay zeka sonuçlarınızı görebilir.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer style="text-align: center; padding: 40px 20px; color: var(--text-muted); background: var(--surface); border-top: 1px solid var(--border); margin-top: 60px;">
+        <p>&copy; 2026 NAFLD AI Sistemi. Tüm hakları gizlidir.</p>
+    </footer>
+
+    <script src="shared.js"></script>
+    <script src="landing.js"></script>
+</body>
+</html>

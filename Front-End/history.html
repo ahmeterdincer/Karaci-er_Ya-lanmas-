@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geçmiş Analizler - NAFLD Sistemi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .history-table th, .history-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .history-table th {
+            background-color: #F8FAFC;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .history-table tbody tr:hover {
+            background-color: #F1F5F9;
+        }
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .status-risk {
+            background-color: #FEE2E2;
+            color: var(--danger);
+        }
+        .status-safe {
+            background-color: #D1FAE5;
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <i class="fa-solid fa-heart-pulse"></i>
+            <span>NAFLD AI Sistemi</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">Ana Sayfa</a>
+            <a href="dashboard.html">Tahlil Yükle</a>
+            <a href="history.html" class="nav-active">Geçmiş Analizler</a>
+        </div>
+        <div class="user-menu">
+            <button id="logout-btn" class="btn btn-outline" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Çıkış</button>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <section class="card">
+            <h2><i class="fa-solid fa-clock-rotate-left"></i> Geçmiş Tahlil Sonuçlarınız</h2>
+            <p>Sisteme daha önce yüklemiş olduğunuz tüm tahliller ve yapay zeka skorları aşağıda listelenmiştir.</p>
+            
+            <div id="loading-history" class="loading-state">
+                <div class="spinner"></div>
+                <p>Geçmiş kayıtlarınız getiriliyor...</p>
+            </div>
+
+            <div id="history-content" class="hidden">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Risk Skoru</th>
+                            <th>Durum</th>
+                            <th>Model</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody">
+                        <!-- JS populate -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="no-history-msg" class="hidden" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                <i class="fa-solid fa-folder-open" style="font-size: 3rem; margin-bottom: 16px;"></i>
+                <p>Henüz sisteme yüklenmiş bir tahliliniz bulunmuyor.</p>
+                <button class="btn btn-primary mt-4" onclick="window.location.href='dashboard.html'">Hemen Yükle</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="shared.js"></script>
+    <script src="history.js"></script>
+</body>
+</html>

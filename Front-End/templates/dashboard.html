@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ana Panel (Demo) - NAFLD Sistemi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <a href="#" style="text-decoration: none; color: inherit; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span>NAFLD AI (Demo)</span>
+            </a>
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-active">Tahlil Yükle</a>
+            <a href="history.html">Geçmiş Analizler</a>
+        </div>
+        <div class="user-menu">
+            <span id="welcome-text">Hoş geldin, <b>Demo Kullanıcı</b></span>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <section class="upload-section card">
+            <h2>Yeni Tahlil Yükle</h2>
+            <p>Laboratuvar sonuçlarınızı (PDF) buraya yükleyerek anında risk analizi yaptırabilirsiniz. (Demo modudur, gerçek dosya yüklenmez)</p>
+            
+            <form id="mock-upload-form">
+                <div class="file-drop-area" id="drop-area" onclick="document.getElementById('pdf-file').click()">
+                    <i class="fa-regular fa-file-pdf file-icon"></i>
+                    <span class="file-message">PDF dosyanızı buraya sürükleyin veya <span class="browse">Gözatın</span></span>
+                    <input type="file" id="pdf-file" accept="application/pdf" class="file-input" style="display:none;">
+                </div>
+                <div id="selected-file-name" class="selected-file hidden">Seçilen dosya: <span></span></div>
+                
+                <button type="submit" class="btn btn-primary btn-block mt-4" id="upload-btn" disabled>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Yapay Zekayı Çalıştır
+                </button>
+            </form>
+
+            <div id="loading-indicator" class="loading-state hidden">
+                <div class="spinner"></div>
+                <p>Yapay zeka tahlillerinizi analiz ediyor, lütfen bekleyin...</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const fileInput = document.getElementById('pdf-file');
+        const selectedFileName = document.getElementById('selected-file-name');
+        const uploadBtn = document.getElementById('upload-btn');
+        const uploadForm = document.getElementById('mock-upload-form');
+        const loadingIndicator = document.getElementById('loading-indicator');
+
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                selectedFileName.querySelector('span').textContent = this.files[0].name;
+                selectedFileName.classList.remove('hidden');
+                uploadBtn.disabled = false;
+            }
+        });
+
+        uploadForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            uploadBtn.classList.add('hidden');
+            loadingIndicator.classList.remove('hidden');
+
+            // 2 saniye bekle ve sonuc sayfasina gecis yap (Demo animasyonu)
+            setTimeout(() => {
+                window.location.href = 'sonuc.html';
+            }, 2500);
+        });
+    </script>
+</body>
+</html>

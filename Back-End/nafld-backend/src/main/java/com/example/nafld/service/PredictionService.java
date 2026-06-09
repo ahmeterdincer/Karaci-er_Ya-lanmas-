@@ -8,7 +8,9 @@ import com.example.nafld.model.Patient;
 import com.example.nafld.model.TestRecord;
 import com.example.nafld.repository.PatientRepository;
 import com.example.nafld.repository.TestRecordRepository;
+import com.example.nafld.util.SecurityUtil;
 import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -22,57 +24,66 @@ public class PredictionService {
     private final PatientRepository patientRepository;
     private final TestRecordRepository testRecordRepository;
     private final PythonIntegrationService pythonIntegrationService;
+    private final SecurityUtil securityUtil;
+
+    @Value("${app.security.tckn-pepper}")
+    private String tcknPepper;
 
     public PredictionService(PatientRepository patientRepository,
                              TestRecordRepository testRecordRepository,
-                             PythonIntegrationService pythonIntegrationService) {
+                             PythonIntegrationService pythonIntegrationService,
+                             SecurityUtil securityUtil) {
         this.patientRepository = patientRepository;
         this.testRecordRepository = testRecordRepository;
         this.pythonIntegrationService = pythonIntegrationService;
+        this.securityUtil = securityUtil;
     }
 
     @Transactional
     public PredictionResponseDto processPatientData(String tckn, PatientDataDto currentData) {
-        Optional<Patient> patientOpt = patientRepository.findByTckn(tckn);
-
-        Patient patient;
-        PredictionResponseDto response;
+        String hashedTckn = securityUtil.hashTckn(tckn, tcknPepper);
+        Optional<Patient> patientOpt = patientRepository.findByTckn(hashedTckn);
 
         if (patientOpt.isEmpty()) {
-            // SENARYO A: Yeni Hasta
-            patient = new Patient(tckn);
-            patient = patientRepository.save(patient);
+            throw new IllegalArgumentException("Hasta kaydi bulunamadi. Lutfen once sisteme kayit olun.");
+        }
 
+        Patient patient = patientOpt.get();
+        PredictionResponseDto response;
+        List<TestRecord> previousRecords = testRecordRepository.findByPatientIdOrderByRecordDateDesc(patient.getId());
+
+        if (previousRecords.isEmpty()) {
+            // SENARYO A: Hastanin sisteme ilk defa tahlil yuklemesi
             PredictionRequestA requestA = buildRequestA(currentData);
             response = pythonIntegrationService.predictScenarioA(requestA);
-
             saveTestRecord(patient, currentData, response);
         } else {
-            patient = patientOpt.get();
-            List<TestRecord> previousRecords = testRecordRepository.findByPatientIdOrderByRecordDateDesc(patient.getId());
+            // SENARYO B: Takipteki Hasta (Gecmis kaydi var)
+            TestRecord lastRecord = previousRecords.get(0);
+            
+            int daysPassed = (int) ChronoUnit.DAYS.between(lastRecord.getRecordDate(), LocalDateTime.now());
+            
+            // Eger ayni gun icinde tekrar tahlil yuklerse ZeroDivisionError almamak icin:
+            if (daysPassed == 0) daysPassed = 1;
 
-            if (previousRecords.isEmpty()) {
-                // Hasta var ama tahlili yoksa (teorik olarak olmamali ama tedbir)
-                PredictionRequestA requestA = buildRequestA(currentData);
-                response = pythonIntegrationService.predictScenarioA(requestA);
-                saveTestRecord(patient, currentData, response);
-            } else {
-                // SENARYO B: Takipteki Hasta (Gecmis kaydi var)
-                TestRecord lastRecord = previousRecords.get(0);
-                
-                int daysPassed = (int) ChronoUnit.DAYS.between(lastRecord.getRecordDate(), LocalDateTime.now());
-                
-                // Eger ayni gun icinde tekrar tahlil yuklerse ZeroDivisionError almamak icin:
-                if (daysPassed == 0) daysPassed = 1;
+            PredictionRequestB requestB = buildRequestB(currentData, lastRecord, daysPassed);
+            response = pythonIntegrationService.predictScenarioB(requestB);
 
-                PredictionRequestB requestB = buildRequestB(currentData, lastRecord, daysPassed);
-                response = pythonIntegrationService.predictScenarioB(requestB);
-
-                saveTestRecord(patient, currentData, response);
-            }
+            saveTestRecord(patient, currentData, response);
         }
 
         return response;
+    }
+
+    public List<TestRecord> getPatientHistory(String tckn) {
+        String hashedTckn = securityUtil.hashTckn(tckn, tcknPepper);
+        Optional<Patient> patientOpt = patientRepository.findByTckn(hashedTckn);
+
+        if (patientOpt.isEmpty()) {
+            throw new IllegalArgumentException("Hasta kaydi bulunamadi.");
+        }
+
+        return testRecordRepository.findByPatientIdOrderByRecordDateDesc(patientOpt.get().getId());
     }
 
     private PredictionRequestA buildRequestA(PatientDataDto currentData) {

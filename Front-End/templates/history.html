@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geçmiş Analizler (Demo) - NAFLD Sistemi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .history-table th, .history-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .history-table th {
+            background-color: #F8FAFC;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .history-table tbody tr:hover {
+            background-color: #F1F5F9;
+        }
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .status-risk {
+            background-color: #FEE2E2;
+            color: var(--danger);
+        }
+        .status-safe {
+            background-color: #D1FAE5;
+            color: var(--success);
+        }
+        .status-warning {
+            background-color: #FEF3C7;
+            color: var(--warning);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <a href="#" style="text-decoration: none; color: inherit; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span>NAFLD AI (Demo)</span>
+            </a>
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html">Tahlil Yükle</a>
+            <a href="history.html" class="nav-active">Geçmiş Analizler</a>
+        </div>
+        <div class="user-menu">
+            <span id="welcome-text">Hoş geldin, <b>Demo Kullanıcı</b></span>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <section class="card">
+            <h2><i class="fa-solid fa-clock-rotate-left"></i> Geçmiş Tahlil Sonuçlarınız</h2>
+            <p>Sisteme daha önce yüklemiş olduğunuz tüm tahliller ve yapay zeka skorları aşağıda listelenmiştir.</p>
+
+            <div id="history-content">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Risk Skoru</th>
+                            <th>Durum</th>
+                            <th>Model</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>12 Mayıs 2026 14:30</td>
+                            <td style="font-weight: 600;">65%</td>
+                            <td><span class="status-badge status-warning">Riskli (Sınırda)</span></td>
+                            <td><span class="badge badge-info">Gemini + RF</span></td>
+                        </tr>
+                        <tr>
+                            <td>03 Şubat 2026 09:15</td>
+                            <td style="font-weight: 600;">82%</td>
+                            <td><span class="status-badge status-risk">Yüksek Riskli</span></td>
+                            <td><span class="badge badge-info">Gemini + RF</span></td>
+                        </tr>
+                        <tr>
+                            <td>15 Kasım 2025 11:45</td>
+                            <td style="font-weight: 600;">34%</td>
+                            <td><span class="status-badge status-safe">Sağlıklı</span></td>
+                            <td><span class="badge badge-info">Eski Model</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
