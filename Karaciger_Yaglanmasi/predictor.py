@@ -1,6 +1,8 @@
 import pandas as pd
 import numpy as np
 import joblib
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 class NAFLDPredictor:
     def __init__(self, cold_start_model_path='cold_start_model.pkl', tracker_model_path='tracker_model.pkl'):
@@ -78,7 +80,7 @@ class NAFLDPredictor:
         return {
             "model_used": model_type,
             "risk_score_percentage": risk_score_pct,
-            "status": 1 if risk_prob >= 0.40 else 0, # Hassasiyeti(Recall) yukseltmek icin esik 0.40'a cekildi
+            "status": 1 if risk_prob >= 0.50 else 0, # F1 skorunu dengelemek icin esik 0.50'ye cekildi
             "advice": advice
         }
         
@@ -102,6 +104,93 @@ class NAFLDPredictor:
                 
         return advice
 
+    def generate_tracker_plot(self, data, save_path="hasta_takip_grafik.png"):
+        """ Her bir metrik ve Risk Skoru icin ayri ayri cizgi grafikleri olusturur """
+        # Guncel risk skoru (Tracker ile hesapla)
+        curr_result = self.predict(data)
+        curr_risk = curr_result.get("risk_score_percentage", 0)
+        
+        # Eger veri setinde ekstra history (gecmis) dizileri varsa onlari kullan, yoksa sadece 2 noktali (Onceki ve Guncel) cizgi ciz
+        has_history = "history_dates" in data
+        
+        if has_history:
+            x_labels = data["history_dates"]
+        else:
+            x_labels = ['Gecmis', 'Guncel']
+            
+        metrics = ['chol', 'hdl', 'dbp', 'sbp', 'fib4']
+        labels = ['Kolesterol', 'Iyi Kolesterol (HDL)', 'Kucuk Tansiyon', 'Buyuk Tansiyon', 'FIB-4 Skoru']
+        
+        # Ekrani 2 satir, 3 sutun (toplam 6 kutu) seklinde bolelim
+        fig, axes = plt.subplots(2, 3, figsize=(15, 10))
+        fig.suptitle(f"Hasta Takip Analizi - ID: {data.get('id', 'Bilinmiyor')}", fontsize=16, fontweight='bold')
+        
+        axes = axes.flatten() # 2 boyutlu diziyi tek boyuta indir
+        
+        # Tahlil grafikleri (Ilk 5 kutu)
+        for i, (m, l) in enumerate(zip(metrics, labels)):
+            if has_history and f'history_{m}' in data:
+                y_vals = data[f'history_{m}']
+            elif m in data and f'prev_{m}' in data:
+                y_vals = [data[f'prev_{m}'], data[m]]
+            else:
+                y_vals = []
+                
+            if y_vals:
+                # Eger x ekseni etiketi sayisi deger sayisindan fazlaysa (mesela risk skoru icin sonradan eklenmis), esitle
+                current_x_labels = x_labels[-len(y_vals):]
+                
+                # Cizgi grafigi ciz
+                axes[i].plot(current_x_labels, y_vals, marker='o', markersize=8, linewidth=2, color='#2c3e50')
+                axes[i].set_title(l, fontweight='bold')
+                axes[i].grid(True, linestyle='--', alpha=0.7)
+                
+                # Degerleri noktalarin ustune yazdir
+                for j, val in enumerate(y_vals):
+                    axes[i].annotate(f"{val:.2f}", (current_x_labels[j], y_vals[j]), textcoords="offset points", xytext=(0,10), ha='center', fontweight='bold')
+            else:
+                axes[i].text(0.5, 0.5, 'Veri Yok', ha='center', va='center', fontsize=12)
+                axes[i].set_title(l, fontweight='bold')
+                    
+        # 6. kutuya Risk Skoru grafigini ciz
+        risk_axes = axes[5]
+        
+        if has_history and "history_risk" in data:
+            risk_vals = data["history_risk"] + [curr_risk]
+        else:
+            # 1. Gecmis Risk Skorunu Hesapla (Model A'yi gecmis verilerle calistirarak)
+            prev_data = {
+                "id": data.get("id"), "age": data.get("age"), "male": data.get("male"), 
+                "weight": data.get("weight"), "height": data.get("height"), "bmi": data.get("bmi"),
+                "chol": data.get("prev_chol", data.get("chol")), 
+                "dbp": data.get("prev_dbp", data.get("dbp")), 
+                "fib4": data.get("prev_fib4", data.get("fib4")),
+                "hdl": data.get("prev_hdl", data.get("hdl")), 
+                "sbp": data.get("prev_sbp", data.get("sbp")),
+                "smoke": data.get("prev_smoke", data.get("smoke"))
+            }
+            prev_result = self.predict(prev_data)
+            prev_risk = prev_result.get("risk_score_percentage", 0)
+            risk_vals = [prev_risk, curr_risk]
+        
+        # Risk artiyorsa kirmizi, dusuyorsa yesil cizgi (Son degisime gore)
+        risk_color = '#e74c3c' if risk_vals[-1] > risk_vals[0] else '#27ae60'
+        current_risk_x_labels = x_labels[-len(risk_vals):]
+        
+        risk_axes.plot(current_risk_x_labels, risk_vals, marker='s', markersize=10, linewidth=3, color=risk_color)
+        risk_axes.set_title("Karaciger Yaglanmasi Riski (%)", fontweight='bold', color=risk_color)
+        risk_axes.grid(True, linestyle='--', alpha=0.7)
+        risk_axes.set_ylim(0, 100) # Risk 0-100 arasi yuzdelik
+        
+        for j, val in enumerate(risk_vals):
+            risk_axes.annotate(f"%{val:.1f}", (current_risk_x_labels[j], risk_vals[j]), textcoords="offset points", xytext=(0,10), ha='center', fontweight='bold', color=risk_color)
+
+        fig.tight_layout(rect=[0, 0.03, 1, 0.95]) # Ust baslik icin bosluk birak
+        plt.savefig(save_path, dpi=300)
+        plt.close()
+        print(f"Detayli cizgi grafikleri olusturuldu: '{save_path}'")
+
+
 # --- API Test Bloğu ---
 if __name__ == "__main__":
     print("--- NAFLD PREDICTOR TEST ---")
@@ -115,11 +204,11 @@ if __name__ == "__main__":
         "weight": 85.0,
         "height": 175.0,
         "bmi": 27.7,
-        "chol": 1.2,
-        "dbp": -0.5,
-        "fib4": 0.1,
-        "hdl": -1.2,
-        "sbp": 0.5,
+        "chol": 210.0,  # Gercekci Kolesterol (mg/dL)
+        "dbp": 80.0,    # Gercekci Kucuk Tansiyon (mmHg)
+        "fib4": 1.5,    # Gercekci FIB-4 skoru
+        "hdl": 45.0,    # Gercekci HDL (mg/dL)
+        "sbp": 125.0,   # Gercekci Buyuk Tansiyon (mmHg)
         "smoke": 0
     }
     
@@ -131,27 +220,38 @@ if __name__ == "__main__":
         "weight": 85.0,
         "height": 175.0,
         "bmi": 27.7,
-        "chol": 1.5,
-        "dbp": -0.2,
-        "fib4": 0.3,
-        "hdl": -1.8, # hdl dusmus
-        "sbp": 0.8,
+        "chol": 245.0,  # Guncel Kolesterol
+        "dbp": 88.0,    # Guncel Kucuk Tansiyon
+        "fib4": 2.8,    # Guncel FIB-4
+        "hdl": 32.0,    # Guncel HDL (dusmus)
+        "sbp": 138.0,   # Guncel Buyuk Tansiyon
         "smoke": 0,
         # Tracker fieldlari API'yi yazacak kisi DB'den hesaplayip yollayabilir veya json icinde gelebilir
-        "prev_chol": 1.2,
-        "prev_dbp": -0.5,
-        "prev_fib4": 0.1,
-        "prev_hdl": -1.2,
-        "prev_sbp": 0.5,
+        "prev_chol": 210.0,
+        "prev_dbp": 80.0,
+        "prev_fib4": 1.5,
+        "prev_hdl": 45.0,
+        "prev_sbp": 125.0,
         "prev_smoke": 0,
         "days_passed": 180, # 6 ay gecmis
-        "chol_change_rate": (1.5 - 1.2) / 180,
-        "dbp_change_rate": (-0.2 - -0.5) / 180,
-        "fib4_change_rate": (0.3 - 0.1) / 180,
-        "hdl_change_rate": (-1.8 - -1.2) / 180, # negatif hdl change rate -> tavsiye tetikler
-        "sbp_change_rate": (0.8 - 0.5) / 180,
-        "smoke_change_rate": 0
+        "chol_change_rate": (245.0 - 210.0) / 180,
+        "dbp_change_rate": (88.0 - 80.0) / 180,
+        "fib4_change_rate": (2.8 - 1.5) / 180,
+        "hdl_change_rate": (32.0 - 45.0) / 180, # negatif hdl change rate -> tavsiye tetikler
+        "sbp_change_rate": (138.0 - 125.0) / 180,
+        "smoke_change_rate": 0,
+        
+        # --- API Yapan Kisi Icin Gorsellestirme Desteği ---
+        # Gorsellestirme icin daha uzun bir gecmis eklenebilir. Yoksa default calisir.
+        "history_dates": ["2 Yil Once", "1 Yil Once", "6 Ay Once", "Guncel"],
+        "history_chol": [180.0, 195.0, 210.0, 245.0],
+        "history_hdl": [55.0, 50.0, 45.0, 32.0],
+        "history_dbp": [72.0, 75.0, 80.0, 88.0],
+        "history_sbp": [115.0, 120.0, 125.0, 138.0],
+        "history_fib4": [0.8, 1.1, 1.5, 2.8],
+        "history_risk": [15.0, 25.5, 42.0] # Son (Guncel) riski kod kendisi ekleyecek
     }
+
 
     print("\n[TEST 1] Yeni Hasta (Model A) cagrisi yapiliyor...")
     res1 = predictor.predict(cold_start_json)
@@ -162,3 +262,7 @@ if __name__ == "__main__":
     res2 = predictor.predict(tracker_json)
     for k, v in res2.items():
         print(f"{k}: {v}")
+
+    # Gorsellestirme testini calistir
+    print("\n[TEST 3] Takip Grafigi Olusturuluyor...")
+    predictor.generate_tracker_plot(tracker_json)

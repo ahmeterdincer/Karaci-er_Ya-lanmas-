@@ -6,8 +6,8 @@ from data_viewers import DataViewers
 from data_preprocessing import Preprocessing
 
 # Verileri yükle
-dosya1=r"C:\Users\EXCALIBUR\OneDrive\Masaüstü\Karaciger_Yaglanmasi\nafld1.csv"
-dosya2=r"C:\Users\EXCALIBUR\OneDrive\Masaüstü\Karaciger_Yaglanmasi\nafld2.csv"
+dosya1=r"C:\Users\EXCALIBUR\OneDrive\Masaüstü\karaciger_yaglanmasi\Karaciger_Yaglanmasi\nafld1.csv"
+dosya2=r"C:\Users\EXCALIBUR\OneDrive\Masaüstü\karaciger_yaglanmasi\Karaciger_Yaglanmasi\nafld2.csv"
 df_1 = pd.read_csv(dosya1)
 df_2 = pd.read_csv(dosya2)
 
@@ -29,11 +29,8 @@ df_2 = df1_preprocessing.pivot_data(df_2)
 # Pivotlanan yerlerde olusan bos test sonuclarini hasta medianlariyla dolduralim
 df_2.fillna(df_2.median(numeric_only=True), inplace=True)
 
-# featureScaling çağrılırken argüman sırasının doğruluğunu kontrol et
-if 'age' not in df_1.columns or 'chol' not in df_2.columns:
-    raise ValueError("HATA: DataFramelerin sırası yanlış! Lütfen featureScaling'e (nafld1, nafld2) şeklinde gönderin.")
-
-df_1, df_2 = df1_preprocessing.featureScaling(df_1, df_2)
+# Ağaç tabanlı modeller kullanılacağı için featureScaling (Standartlaştırma) işlemi kaldırıldı.
+# df_1, df_2 = df1_preprocessing.featureScaling(df_1, df_2)
 df_1.to_csv(dosya1_cikis, index=False)
 df_2.to_csv(dosya2_cikis, index=False)
 

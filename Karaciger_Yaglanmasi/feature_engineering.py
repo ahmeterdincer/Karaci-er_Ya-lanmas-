@@ -51,6 +51,6 @@ def create_dynamic_features(input_path, output_path):
     print("Kayit islemi basarili!")
 
 if __name__ == "__main__":
-    input_file = r"C:\Users\EXCALIBUR\OneDrive\Masaüstü\Karaciger_Yaglanmasi\nafld_birlesik_islenmis.csv"
-    output_file = r"C:\Users\EXCALIBUR\OneDrive\Masaüstü\Karaciger_Yaglanmasi\nafld_dinamik_ozellikler.csv"
+    input_file = r"C:\Users\EXCALIBUR\OneDrive\Masaüstü\karaciger_yaglanmasi\Karaciger_Yaglanmasi\nafld_birlesik_islenmis.csv"
+    output_file = r"C:\Users\EXCALIBUR\OneDrive\Masaüstü\karaciger_yaglanmasi\Karaciger_Yaglanmasi\nafld_dinamik_ozellikler.csv"
     create_dynamic_features(input_file, output_file)

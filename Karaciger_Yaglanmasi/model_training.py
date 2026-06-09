@@ -43,16 +43,18 @@ def train_models(data_path):
     ])
 
     param_grid_A = {
-        'rf__n_estimators': [100, 200],
-        'rf__max_depth': [5, 10, 15]
+        'rf__n_estimators': [100, 200, 300],
+        'rf__max_depth': [4, 6, 8], # Overfittingi engellemek icin max_depth dusuruldu
+        'rf__min_samples_leaf': [5, 10, 15], # Overfittingi engellemek icin eklendi
+        'rf__min_samples_split': [10, 20] # Overfittingi engellemek icin eklendi
     }
 
     print("Model A icin RandomizedSearchCV basliyor...")
     search_A = RandomizedSearchCV(
         pipeline_A, 
         param_distributions=param_grid_A, 
-        n_iter=4, 
-        scoring='recall', 
+        n_iter=10, # Biraz daha fazla iterasyon
+        scoring='f1', # F1 skorunu optimize et
         cv=3, 
         random_state=42,
         n_jobs=-1
@@ -62,8 +64,8 @@ def train_models(data_path):
     best_model_A = search_A.best_estimator_
     print(f"Model A En Iyi Parametreler: {search_A.best_params_}")
 
-    # Threshold'u 0.40'a cekiyoruz (Recall'i artirmak icin)
-    threshold_A = 0.40
+
+    threshold_A = 0.50
     y_pred_proba_A = best_model_A.predict_proba(X_test_A)[:, 1]
     y_pred_A = (y_pred_proba_A >= threshold_A).astype(int)
 
@@ -106,20 +108,22 @@ def train_models(data_path):
         n_jobs=-1
     )
 
-    # 2. ve 3. Yöntem: Sınıf Ağırlıklandırmasını (Dozunda) ve Hiperparametre Araması
+    # Overfitting'i onleyici hiperparametreler
     param_grid_B = {
-        'n_estimators': [100, 200],
-        'max_depth': [3, 6, 9],
+        'n_estimators': [100, 150, 200],
+        'max_depth': [3, 4, 5], # Agac derinligi kisitlandi
         'learning_rate': [0.01, 0.05, 0.1],
-        'scale_pos_weight': [pos_weight, pos_weight * 1.2, pos_weight * 1.5] # Dozunda artirim denemeleri
+        'subsample': [0.7, 0.8, 0.9], # Overfitting engellemek icin veri ornekleme
+        'colsample_bytree': [0.7, 0.8, 0.9], # Overfitting engellemek icin sutun ornekleme
+        'scale_pos_weight': [pos_weight, pos_weight * 1.2]
     }
 
     print("Model B icin RandomizedSearchCV basliyor...")
     search_B = RandomizedSearchCV(
         xgb_model, 
         param_distributions=param_grid_B, 
-        n_iter=5, 
-        scoring='recall', 
+        n_iter=10, 
+        scoring='f1', # F1 skorunu optimize et
         cv=3, 
         random_state=42,
         n_jobs=-1
@@ -129,8 +133,8 @@ def train_models(data_path):
     best_model_B = search_B.best_estimator_
     print(f"Model B En Iyi Parametreler: {search_B.best_params_}")
 
-    # Threshold'u 0.40'a cekiyoruz
-    threshold_B = 0.40
+    
+    threshold_B = 0.50
     y_pred_proba_B = best_model_B.predict_proba(X_test_B)[:, 1]
     y_pred_B = (y_pred_proba_B >= threshold_B).astype(int)
 
@@ -143,5 +147,5 @@ def train_models(data_path):
 
 
 if __name__ == "__main__":
-    data_file = r"C:\Users\EXCALIBUR\OneDrive\Masaüstü\Karaciger_Yaglanmasi\nafld_dinamik_ozellikler.csv"
+    data_file = r"C:\Users\EXCALIBUR\OneDrive\Masaüstü\karaciger_yaglanmasi\Karaciger_Yaglanmasi\nafld_dinamik_ozellikler.csv"
     train_models(data_file)
